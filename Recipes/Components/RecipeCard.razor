@@ -1,0 +1,32 @@
+
+<div class="card recipe-card mb-3">
+    <div class="card-body">
+        @if (!string.IsNullOrEmpty(Caption))
+        {
+            <h4>@Caption</h4>
+        }
+
+        <h5 class="card-title">@Recipe.Name</h5>
+
+        <p>Опис: @Recipe.Description</p>
+
+        @if (ShowDetails)
+        {
+            <p>Час приготування: @Recipe.CookingTime хв</p>
+            <p>Кількість порцій: @Recipe.Servings</p>
+            <p>Дата створення: @Recipe.CreatedOn</p>
+            <p>Останнє приготування: @Recipe.LastCookedOn</p>
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public Recipe Recipe { get; set; } = default!;
+
+    [Parameter]
+    public string? Caption { get; set; }
+
+    [Parameter]
+    public bool ShowDetails { get; set; } = true;
+}

@@ -88,3 +88,24 @@ h1:focus {
 .recipe-table th:nth-child(5) { width: 10%; }
 .recipe-table th:nth-child(6) { width: 10%; }
 .recipe-table th:nth-child(7) { width: 10%; }
+
+.recipe-card {
+    max-width: 650px;
+    border-radius: 8px;
+    padding: 5px;
+}
+
+.recipe-card-caption {
+    font-size: 22px;
+    font-weight: 600;
+    margin-bottom: 20px;
+}
+
+.recipe-card .card-title {
+    font-size: 20px;
+    margin-bottom: 15px;
+}
+
+.recipe-card p {
+    margin-bottom: 10px;
+}

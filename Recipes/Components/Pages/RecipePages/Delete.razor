@@ -17,30 +17,9 @@
         <p><em>Loading...</em></p>
     }
     else {
-        <dl class="row">
-            <dt class="col-sm-2">Name</dt>
-            <dd class="col-sm-10">@recipe.Name</dd>
-        </dl>
-        <dl class="row">
-            <dt class="col-sm-2">Description</dt>
-            <dd class="col-sm-10">@recipe.Description</dd>
-        </dl>
-        <dl class="row">
-            <dt class="col-sm-2">CookingTime</dt>
-            <dd class="col-sm-10">@recipe.CookingTime</dd>
-        </dl>
-        <dl class="row">
-            <dt class="col-sm-2">Servings</dt>
-            <dd class="col-sm-10">@recipe.Servings</dd>
-        </dl>
-        <dl class="row">
-            <dt class="col-sm-2">CreatedOn</dt>
-            <dd class="col-sm-10">@recipe.CreatedOn</dd>
-        </dl>
-        <dl class="row">
-            <dt class="col-sm-2">LastCookedOn</dt>
-            <dd class="col-sm-10">@recipe.LastCookedOn</dd>
-        </dl>
+        <RecipeCard Recipe="recipe"
+            Caption="Ви впевнені, що хочете видалити цей рецепт?"
+            ShowDetails="false" />
         <EditForm method="post" Model="recipe" OnValidSubmit="DeleteRecipe" FormName="delete" Enhance>
             <button type="submit" class="btn btn-danger" disabled="@(recipe is null)">Delete</button> |
             <a href="@($"/recipes?page={Page ?? 1}")">Back to List</a>

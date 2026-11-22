@@ -16,20 +16,8 @@
         <p><em>Loading...</em></p>
     }
     else {
-        <dl class="row">
-            <dt class="col-sm-2">Name</dt>
-            <dd class="col-sm-10">@recipe.Name</dd>
-            <dt class="col-sm-2">Description</dt>
-            <dd class="col-sm-10">@recipe.Description</dd>
-            <dt class="col-sm-2">CookingTime</dt>
-            <dd class="col-sm-10">@recipe.CookingTime</dd>
-            <dt class="col-sm-2">Servings</dt>
-            <dd class="col-sm-10">@recipe.Servings</dd>
-            <dt class="col-sm-2">CreatedOn</dt>
-            <dd class="col-sm-10">@recipe.CreatedOn</dd>
-            <dt class="col-sm-2">LastCookedOn</dt>
-            <dd class="col-sm-10">@recipe.LastCookedOn</dd>
-        </dl>
+        <RecipeCard Recipe="recipe"
+            Caption="Інформація про рецепт" />
         <div>
     <a href="@($"/recipes/edit?id={recipe.Id}&page={CurrentPage}")">Edit</a> |
     <a href="@($"/recipes?page={CurrentPage}")">Back to List</a>
