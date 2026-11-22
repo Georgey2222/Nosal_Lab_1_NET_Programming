@@ -1,0 +1,75 @@
+@page "/recipes"
+@using Microsoft.EntityFrameworkCore
+@using Microsoft.AspNetCore.Components.QuickGrid
+@using Recipes.Models
+@using Recipes.Data
+@implements IAsyncDisposable
+@inject IDbContextFactory<RecipesContext> DbFactory
+
+<PageTitle>Рецепти</PageTitle>
+
+<h1>Рецепти</h1>
+
+<p>
+    <a href="@($"recipes/create?page={CurrentPage}")">Створити рецепт</a>
+</p>
+
+<QuickGrid Class="table recipe-table" Items="RecipesQuery">
+    <PropertyColumn Property="recipe => recipe.Name" Title="Назва" />
+    <PropertyColumn Property="recipe => recipe.Description" Title="Опис страви" />
+    <PropertyColumn Property="recipe => recipe.CookingTime" Title="Час готовки (хв)" />
+    <PropertyColumn Property="recipe => recipe.Servings" Title="Кількість порцій" />
+    <PropertyColumn Property="recipe => recipe.CreatedOn" Title="Дата створення" />
+    <PropertyColumn Property="recipe => recipe.LastCookedOn" Title="Останнє приготування" />
+
+    <TemplateColumn Title="Дії" Context="recipe">
+        <a href="@($"recipes/edit?id={recipe.Id}&page={CurrentPage}")">Редагувати</a> |
+        <a href="@($"recipes/details?id={recipe.Id}&page={CurrentPage}")">Деталі</a> |
+        <a href="@($"recipes/delete?id={recipe.Id}&page={CurrentPage}")">Видалити</a>
+    </TemplateColumn>
+</QuickGrid>
+
+<div class="mt-3">
+    @if (CurrentPage > 1)
+    {
+        <a href="@($"recipes?page={CurrentPage - 1}")">Назад</a>
+    }
+
+    <span class="mx-2">Сторінка @CurrentPage з @TotalPages</span>
+
+    @if (CurrentPage < TotalPages)
+    {
+        <a href="@($"recipes?page={CurrentPage + 1}")">Далі</a>
+    }
+</div>
+
+@code {
+    private RecipesContext context = default!;
+    private const int PageSize = 10;
+
+    [SupplyParameterFromQuery(Name = "page")]
+    public int? Page { get; set; }
+
+    private int CurrentPage => Math.Min(
+        Page is > 0 ? Page.Value : 1,
+        TotalPages
+    );
+
+    private int TotalPages => Math.Max(1, (int)Math.Ceiling(context.Recipes.Count() / (double)PageSize));
+
+    private IQueryable<Recipe> RecipesQuery =>
+        context.Recipes
+            .OrderBy(recipe => recipe.Id)
+            .Skip((CurrentPage - 1) * PageSize)
+            .Take(PageSize);
+
+    protected override void OnInitialized()
+    {
+        context = DbFactory.CreateDbContext();
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        await context.DisposeAsync();
+    }
+}

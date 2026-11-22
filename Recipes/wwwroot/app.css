@@ -58,3 +58,33 @@ h1:focus {
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
     text-align: start;
 }
+
+.recipe-table th,
+.recipe-table td {
+    text-align: left;
+    vertical-align: middle;
+    padding: 10px 0px;
+}
+
+.recipe-table th .col-title {
+    padding: 0;
+}
+
+.recipe-table th .col-header-content {
+    padding: 0;
+    justify-content: flex-start;
+}
+
+.recipe-table th .col-title-text {
+    overflow: visible;
+    text-overflow: clip;
+    white-space: normal;
+}
+
+.recipe-table th:nth-child(1) { width: 20%; }
+.recipe-table th:nth-child(2) { width: 30%; }
+.recipe-table th:nth-child(3) { width: 10%; }
+.recipe-table th:nth-child(4) { width: 10%; }
+.recipe-table th:nth-child(5) { width: 10%; }
+.recipe-table th:nth-child(6) { width: 10%; }
+.recipe-table th:nth-child(7) { width: 10%; }

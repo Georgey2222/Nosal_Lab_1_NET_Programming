@@ -1,0 +1,119 @@
+@page "/recipes/edit"
+@using Microsoft.EntityFrameworkCore
+@using Recipes.Models
+@inject IDbContextFactory<Recipes.Data.RecipesContext> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Edit</PageTitle>
+
+<h1>Edit</h1>
+
+<h2>Recipe</h2>
+<hr />
+@if (Recipe is null)
+{
+    <p><em>Loading...</em></p>
+}
+else
+{
+    <div class="row">
+        <div class="col-md-4">
+            <EditForm method="post" Model="Recipe" OnValidSubmit="UpdateRecipe" FormName="edit" Enhance>
+                <DataAnnotationsValidator />
+                <ValidationSummary role="alert"/>
+                <input type="hidden" name="Recipe.Id" value="@Recipe.Id" />
+                <div class="mb-3">
+                    <label for="name" class="form-label">Name:</label>
+                    <InputText id="name" @bind-Value="Recipe.Name" class="form-control" />
+                    <ValidationMessage For="() => Recipe.Name" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="description" class="form-label">Description:</label>
+                    <InputText id="description" @bind-Value="Recipe.Description" class="form-control" />
+                    <ValidationMessage For="() => Recipe.Description" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="cookingtime" class="form-label">CookingTime:</label>
+                    <InputNumber id="cookingtime" @bind-Value="Recipe.CookingTime" class="form-control" />
+                    <ValidationMessage For="() => Recipe.CookingTime" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="servings" class="form-label">Servings:</label>
+                    <InputNumber id="servings" @bind-Value="Recipe.Servings" class="form-control" />
+                    <ValidationMessage For="() => Recipe.Servings" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="createdon" class="form-label">CreatedOn:</label>
+                    <InputDate id="createdon" @bind-Value="Recipe.CreatedOn" class="form-control" />
+                    <ValidationMessage For="() => Recipe.CreatedOn" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="lastcookedon" class="form-label">LastCookedOn:</label>
+                    <InputDate id="lastcookedon" @bind-Value="Recipe.LastCookedOn" class="form-control" />
+                    <ValidationMessage For="() => Recipe.LastCookedOn" class="text-danger" />
+                </div>
+                <button type="submit" class="btn btn-primary">Save</button>
+            </EditForm>
+        </div>
+    </div>
+}
+
+<div>
+    <a href="@($"/recipes?page={CurrentPage}")">Back to List</a>
+</div>
+
+@code {
+    [SupplyParameterFromQuery]
+    private int Id { get; set; }
+
+    [SupplyParameterFromQuery(Name = "page")]
+    public int? Page { get; set; }
+
+    private int CurrentPage => Page is > 0 ? Page.Value : 1;
+
+    [SupplyParameterFromForm]
+    private Recipe? Recipe { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        using var context = DbFactory.CreateDbContext();
+        Recipe ??= await context.Recipes.FirstOrDefaultAsync(m => m.Id == Id);
+
+        if (Recipe is null)
+        {
+            NavigationManager.NotFound();
+        }
+    }
+
+    // To protect from overposting attacks, enable the specific properties you want to bind to.
+    // For more information, see https://learn.microsoft.com/aspnet/core/blazor/forms/#mitigate-overposting-attacks.
+    private async Task UpdateRecipe()
+    {
+        using var context = DbFactory.CreateDbContext();
+        context.Attach(Recipe!).State = EntityState.Modified;
+
+        try
+        {
+            await context.SaveChangesAsync();
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            if (!RecipeExists(Recipe!.Id))
+            {
+                NavigationManager.NotFound();
+            }
+            else
+            {
+                throw;
+            }
+        }
+
+        NavigationManager.NavigateTo($"/recipes?page={CurrentPage}");
+    }
+
+    private bool RecipeExists(int id)
+    {
+        using var context = DbFactory.CreateDbContext();
+        return context.Recipes.Any(e => e.Id == id);
+    }
+}
