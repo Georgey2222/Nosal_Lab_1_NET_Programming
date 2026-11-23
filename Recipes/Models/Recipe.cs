@@ -1,12 +1,26 @@
+
+using System.ComponentModel.DataAnnotations;
+
 namespace Recipes.Models;
 
 public class Recipe
 {
     public int Id { get; set; }
+
+    [Required(ErrorMessage = "Вкажіть назву рецепта")]
+    [StringLength(200, ErrorMessage = "Назва не може перевищувати 200 символів")]
     public string Name { get; set; } = "";
+
+    [StringLength(2000, ErrorMessage = "Опис не може перевищувати 2000 символів")]
     public string? Description { get; set; }
+
+    [Range(1, 1440, ErrorMessage = "Час приготування має бути від 1 до 1440 хвилин")]
     public int CookingTime { get; set; }
+
+    [Range(1, 100, ErrorMessage = "Кількість порцій має бути від 1 до 100")]
     public int Servings { get; set; }
+
     public DateOnly CreatedOn { get; set; } = DateOnly.FromDateTime(DateTime.Today);
+
     public DateOnly? LastCookedOn { get; set; }
 }

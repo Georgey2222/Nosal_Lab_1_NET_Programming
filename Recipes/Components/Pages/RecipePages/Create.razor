@@ -1,5 +1,6 @@
 @page "/recipes/create"
 @using Microsoft.EntityFrameworkCore
+@using Microsoft.Data.Sqlite
 @using Recipes.Models
 @inject IDbContextFactory<Recipes.Data.RecipesContext> DbFactory
 @inject NavigationManager NavigationManager
@@ -15,6 +16,12 @@
         <EditForm method="post" Model="Recipe" OnValidSubmit="AddRecipe" FormName="create" Enhance>
             <DataAnnotationsValidator />
             <ValidationSummary class="text-danger" role="alert"/>
+            @if (error is not null)
+            {
+                <div class="alert alert-danger">
+                    @error
+                </div>
+            }
             <div class="mb-3">
                 <label for="name" class="form-label">Name:</label> 
                 <InputText id="name" @bind-Value="Recipe.Name" class="form-control" /> 
@@ -55,7 +62,10 @@
 </div>
 
 @code {
+    private string? error;
+
     [SupplyParameterFromForm]
+    
     private Recipe Recipe { get; set; } = default!;
 
     [SupplyParameterFromQuery(Name = "page")]
@@ -65,9 +75,27 @@
 
     private async Task AddRecipe()
     {
+        error = null;
+
+        if (Recipe.LastCookedOn is DateOnly lastCooked &&
+            lastCooked < Recipe.CreatedOn)
+        {
+            error = "Дата останнього приготування не може бути ранішою за дату створення рецепта";
+            return;
+        }
         using var context = DbFactory.CreateDbContext();
         context.Recipes.Add(Recipe);
-        await context.SaveChangesAsync();
+        try
+        {
+            await context.SaveChangesAsync();
+        }
+        catch (DbUpdateException ex)
+            when (ex.InnerException is SqliteException
+            { SqliteExtendedErrorCode: 2067 })
+        {
+            error = "Рецепт із такою назвою вже існує";
+            return;
+        }
         NavigationManager.NavigateTo($"/recipes?page={Page ?? 1}");
     }
 }

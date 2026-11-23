@@ -12,5 +12,8 @@ public class RecipesContext : DbContext
 
     protected override void OnModelCreating(ModelBuilder b)
     {
+        b.Entity<Recipe>()
+            .HasIndex(r => new { r.Name })
+            .IsUnique();
     }
 }
