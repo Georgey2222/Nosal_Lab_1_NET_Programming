@@ -9,28 +9,63 @@ builder.Services.AddDbContextFactory<RecipesContext>(o =>
 
 builder.Services.AddQuickGridEntityFrameworkAdapter();
 
-// builder.Services.AddDatabaseDeveloperPageExceptionFilter();
+// Налаштування сесій
+builder.Services.AddDistributedMemoryCache();
+builder.Services.AddSession();
+builder.Services.AddHttpContextAccessor();
 
-// Add services to the container.
+// Налаштування компонентів Blazor
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
+// Налаштування обробки HTTP-запитів
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Error", createScopeForErrors: true);
-    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
-    // app.UseMigrationsEndPoint();
 }
-app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
+
+app.UseStatusCodePagesWithReExecute(
+    "/not-found",
+    createScopeForStatusCodePages: true
+);
+
 app.UseHttpsRedirection();
+
+// Підключення сесій
+app.UseSession();
+
+app.Use(async (context, next) =>
+{
+    if (context.Request.Path.Equals(
+        "/recipes", StringComparison.OrdinalIgnoreCase)
+        && HttpMethods.IsGet(context.Request.Method))
+    {
+        await context.Session.LoadAsync();
+
+        if (int.TryParse(context.Request.Query["page"], out int page)
+            && page > 0)
+        {
+            context.Session.SetInt32("RecipesPage", page);
+        }
+        else
+        {
+            int savedPage = context.Session.GetInt32("RecipesPage") ?? 1;
+
+            context.Response.Redirect($"/recipes?page={savedPage}");
+            return;
+        }
+    }
+
+    await next(context);
+});
 
 app.UseAntiforgery();
 
 app.MapStaticAssets();
+
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
 

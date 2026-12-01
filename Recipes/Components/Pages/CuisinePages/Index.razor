@@ -1,0 +1,36 @@
+@page "/cuisines"
+@using Microsoft.EntityFrameworkCore
+@using Microsoft.AspNetCore.Components.QuickGrid
+@using Recipes.Models
+@using Recipes.Data
+@implements IAsyncDisposable
+@inject IDbContextFactory<Recipes.Data.RecipesContext> DbFactory
+
+<PageTitle>Index</PageTitle>
+
+<h1>Cuisines</h1>
+
+<p>
+    <a href="cuisines/create">Create New</a>
+</p>
+
+<QuickGrid Class="table" Items="context.Cuisines">
+    <PropertyColumn Property="cuisine => cuisine.Name" />
+
+    <TemplateColumn Context="cuisine">
+        <a href="@($"cuisines/edit?id={cuisine.Id}")">Edit</a> |
+        <a href="@($"cuisines/details?id={cuisine.Id}")">Details</a> |
+        <a href="@($"cuisines/delete?id={cuisine.Id}")">Delete</a>
+    </TemplateColumn>
+</QuickGrid>
+
+@code {
+    private RecipesContext context = default!;
+
+    protected override void OnInitialized()
+    {
+        context = DbFactory.CreateDbContext();
+    }
+
+    public async ValueTask DisposeAsync() => await context.DisposeAsync();
+}

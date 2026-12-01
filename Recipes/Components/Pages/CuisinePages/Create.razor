@@ -1,0 +1,47 @@
+@page "/cuisines/create"
+@using Microsoft.EntityFrameworkCore
+@using Recipes.Models
+@inject IDbContextFactory<Recipes.Data.RecipesContext> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Create</PageTitle>
+
+<h1>Create</h1>
+
+<h2>Cuisine</h2>
+<hr />
+<div class="row">
+    <div class="col-md-4">
+        <EditForm method="post" Model="Cuisine" OnValidSubmit="AddCuisine" FormName="create" Enhance>
+            <DataAnnotationsValidator />
+            <ValidationSummary class="text-danger" role="alert"/>
+            <div class="mb-3">
+                <span class="text-danger">*</span>
+                <label for="name" class="form-label">Name:</label> 
+                <InputText id="name" @bind-Value="Cuisine.Name" class="form-control" aria-required="true"/> 
+                <ValidationMessage For="() => Cuisine.Name" class="text-danger" /> 
+            </div>        
+            <button type="submit" class="btn btn-primary">Create</button>
+        </EditForm>
+    </div>
+</div>
+
+<div>
+    <a href="/cuisines">Back to List</a>
+</div>
+
+@code {
+    [SupplyParameterFromForm]
+    private Cuisine Cuisine { get; set; } = default!;
+
+    protected override void OnInitialized() => Cuisine ??= new();
+
+    // To protect from overposting attacks, see https://learn.microsoft.com/aspnet/core/blazor/forms/#mitigate-overposting-attacks.
+    private async Task AddCuisine()
+    {
+        using var context = DbFactory.CreateDbContext();
+        context.Cuisines.Add(Cuisine);
+        await context.SaveChangesAsync();
+        NavigationManager.NavigateTo("/cuisines");
+    }
+}

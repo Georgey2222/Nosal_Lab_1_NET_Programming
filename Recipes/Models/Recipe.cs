@@ -23,4 +23,12 @@ public class Recipe
     public DateOnly CreatedOn { get; set; } = DateOnly.FromDateTime(DateTime.Today);
 
     public DateOnly? LastCookedOn { get; set; }
+
+    [Range(1, int.MaxValue, ErrorMessage = "Оберіть категорію")]
+    public int CategoryId { get; set; }
+    public Category? Category { get; set; }
+
+    [Range(1, int.MaxValue, ErrorMessage = "Оберіть кухню")]
+    public int CuisineId { get; set; }
+    public Cuisine? Cuisine { get; set; }
 }

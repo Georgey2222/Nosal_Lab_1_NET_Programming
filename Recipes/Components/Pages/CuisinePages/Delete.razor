@@ -1,0 +1,92 @@
+@page "/cuisines/delete"
+@using Microsoft.EntityFrameworkCore
+@using Recipes.Models
+@inject IDbContextFactory<Recipes.Data.RecipesContext> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Видалення кухні</PageTitle>
+
+<h1>Видалення кухні</h1>
+
+<p>Ви впевнені, що хочете видалити цю кухню?</p>
+
+<div>
+    <h2>Кухня</h2>
+    <hr />
+
+    @if (cuisine is null)
+    {
+        <p><em>Завантаження...</em></p>
+    }
+    else
+    {
+        <dl class="row">
+            <dt class="col-sm-2">Назва</dt>
+            <dd class="col-sm-10">@cuisine.Name</dd>
+        </dl>
+
+        <EditForm method="post" Model="cuisine" OnValidSubmit="DeleteCuisine" FormName="delete" Enhance>
+
+            @if (error is not null)
+            {
+                <div class="alert alert-danger" role="alert">
+                    @error
+                </div>
+            }
+
+            <button type="submit" class="btn btn-danger">
+                Видалити
+            </button> |
+            <a href="/cuisines">До списку</a>
+
+        </EditForm>
+    }
+</div>
+
+@code {
+    private Cuisine? cuisine;
+    private string? error;
+
+    [SupplyParameterFromQuery]
+    private int Id { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        using var context = DbFactory.CreateDbContext();
+
+        cuisine = await context.Cuisines
+            .FirstOrDefaultAsync(m => m.Id == Id);
+
+        if (cuisine is null)
+        {
+            NavigationManager.NotFound();
+        }
+    }
+
+    private async Task DeleteCuisine()
+    {
+        error = null;
+
+        using var context = DbFactory.CreateDbContext();
+
+        if (await context.Recipes.AnyAsync(r => r.CuisineId == Id))
+        {
+            error = "Неможливо видалити кухню, оскільки до неї прив'язані рецепти.";
+            return;
+        }
+
+        context.Cuisines.Remove(cuisine!);
+
+        try
+        {
+            await context.SaveChangesAsync();
+        }
+        catch (DbUpdateException)
+        {
+            error = "Виникла помилка під час видалення кухні.";
+            return;
+        }
+
+        NavigationManager.NavigateTo("/cuisines");
+    }
+}

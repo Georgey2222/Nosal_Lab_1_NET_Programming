@@ -1,0 +1,81 @@
+@page "/cuisines/details"
+@using Microsoft.EntityFrameworkCore
+@using Recipes.Models
+@inject IDbContextFactory<Recipes.Data.RecipesContext> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Деталі кухні</PageTitle>
+
+<h1>Деталі кухні</h1>
+
+<div>
+    <h2>Кухня</h2>
+    <hr />
+
+    @if (cuisine is null)
+    {
+        <p><em>Завантаження...</em></p>
+    }
+    else
+    {
+        <dl class="row">
+            <dt class="col-sm-2">Назва</dt>
+            <dd class="col-sm-10">@cuisine.Name</dd>
+
+            <dt class="col-sm-2">Кількість рецептів</dt>
+            <dd class="col-sm-10">@recipes.Count</dd>
+        </dl>
+
+        <h3>Рецепти кухні</h3>
+
+        @if (recipes.Count == 0)
+        {
+            <p>Для цієї кухні поки немає рецептів.</p>
+        }
+        else
+        {
+            <ul>
+                @foreach (var recipe in recipes)
+                {
+                    <li>
+                        <a href="@($"/recipes/details?id={recipe.Id}")">
+                            @recipe.Name
+                        </a>
+                    </li>
+                }
+            </ul>
+        }
+
+        <div>
+            <a href="@($"/cuisines/edit?id={cuisine.Id}")">Редагувати</a> |
+            <a href="/cuisines">До списку</a>
+        </div>
+    }
+</div>
+
+@code {
+    private Cuisine? cuisine;
+    private List<Recipe> recipes = new();
+
+    [SupplyParameterFromQuery]
+    private int Id { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        using var context = DbFactory.CreateDbContext();
+
+        cuisine = await context.Cuisines
+            .FirstOrDefaultAsync(m => m.Id == Id);
+
+        if (cuisine is null)
+        {
+            NavigationManager.NotFound();
+            return;
+        }
+
+        recipes = await context.Recipes
+            .Where(r => r.CuisineId == Id)
+            .OrderBy(r => r.Name)
+            .ToListAsync();
+    }
+}

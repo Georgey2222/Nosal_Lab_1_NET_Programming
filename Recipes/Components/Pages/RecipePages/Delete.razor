@@ -39,7 +39,10 @@
     protected override async Task OnInitializedAsync()
     {
         using var context = DbFactory.CreateDbContext();
-        recipe = await context.Recipes.FirstOrDefaultAsync(m => m.Id == Id);
+        recipe = await context.Recipes
+        .Include(r => r.Category)
+        .Include(r => r.Cuisine)
+        .FirstOrDefaultAsync(m => m.Id == Id);;
 
         if (recipe is null)
         {

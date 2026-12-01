@@ -9,6 +9,8 @@
         <h5 class="card-title">@Recipe.Name</h5>
 
         <p>Опис: @Recipe.Description</p>
+        <p>Категорія: @(Recipe.Category?.Name ?? "Не визначено")</p>
+        <p>Кухня: @(Recipe.Cuisine?.Name ?? "Не визначено")</p>
 
         @if (ShowDetails)
         {

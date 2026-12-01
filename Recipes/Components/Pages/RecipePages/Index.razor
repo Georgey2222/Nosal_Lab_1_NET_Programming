@@ -1,5 +1,8 @@
 @page "/recipes"
 @using Microsoft.EntityFrameworkCore
+@using Microsoft.AspNetCore.Http
+@inject IHttpContextAccessor HttpContextAccessor
+@inject IHttpContextAccessor HttpContextAccessor
 @using Microsoft.AspNetCore.Components.QuickGrid
 @using Recipes.Models
 @using Recipes.Data
@@ -17,6 +20,8 @@
 <QuickGrid Class="table recipe-table" Items="RecipesQuery">
     <PropertyColumn Property="recipe => recipe.Name" Title="Назва" />
     <PropertyColumn Property="recipe => recipe.Description" Title="Опис страви" />
+    <PropertyColumn Property="recipe => recipe.Category!.Name" Title="Категорія" />
+    <PropertyColumn Property="recipe => recipe.Cuisine!.Name" Title="Кухня" />
     <PropertyColumn Property="recipe => recipe.CookingTime" Title="Час готовки (хв)" />
     <PropertyColumn Property="recipe => recipe.Servings" Title="Кількість порцій" />
     <PropertyColumn Property="recipe => recipe.CreatedOn" Title="Дата створення" />
@@ -55,10 +60,15 @@
         TotalPages
     );
 
-    private int TotalPages => Math.Max(1, (int)Math.Ceiling(context.Recipes.Count() / (double)PageSize));
+    private int TotalPages => Math.Max(
+        1,
+        (int)Math.Ceiling(context.Recipes.Count() / (double)PageSize)
+    );
 
     private IQueryable<Recipe> RecipesQuery =>
         context.Recipes
+            .Include(recipe => recipe.Category)
+            .Include(recipe => recipe.Cuisine)
             .OrderBy(recipe => recipe.Id)
             .Skip((CurrentPage - 1) * PageSize)
             .Take(PageSize);
