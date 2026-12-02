@@ -2,6 +2,10 @@ using Microsoft.EntityFrameworkCore;
 using Recipes.Data;
 using Recipes.Components;
 using Microsoft.AspNetCore.WebUtilities;
+using Microsoft.AspNetCore.Http.HttpResults;
+using Recipes.Api;
+using Recipes.Services;
+using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -10,32 +14,39 @@ builder.Services.AddDbContextFactory<RecipesContext>(o =>
 
 builder.Services.AddQuickGridEntityFrameworkAdapter();
 
-// Налаштування сесій
 builder.Services.AddDistributedMemoryCache();
 builder.Services.AddSession();
 builder.Services.AddHttpContextAccessor();
 
-// Налаштування компонентів Blazor
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 
+builder.Services.AddOpenApi();
+
 var app = builder.Build();
 
-// Налаштування обробки HTTP-запитів
+if (app.Environment.IsDevelopment())
+{
+    app.MapOpenApi();
+    app.MapScalarApiReference();
+}
+
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Error", createScopeForErrors: true);
     app.UseHsts();
 }
 
-app.UseStatusCodePagesWithReExecute(
-    "/not-found",
-    createScopeForStatusCodePages: true
+app.UseWhen(
+    context => !context.Request.Path.StartsWithSegments("/api"),
+    branch => branch.UseStatusCodePagesWithReExecute(
+        "/not-found",
+        createScopeForStatusCodePages: true
+    )
 );
 
 app.UseHttpsRedirection();
 
-// Підключення сесій
 app.UseSession();
 
 app.Use(async (context, next) =>
@@ -86,5 +97,73 @@ app.MapGet("/", () => Results.Redirect("/recipes"));
 
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
+
+var api = app.MapGroup("/api");
+
+api.MapGet("/recipes",
+    async Task<Ok<List<RecipeDto>>> (
+        IDbContextFactory<RecipesContext> factory) =>
+    {
+        await using var db =
+            await factory.CreateDbContextAsync();
+
+        var data = await db.Recipes
+            .OrderBy(r => r.Id)
+            .Select(r => new RecipeDto(
+                r.Id,
+                r.Name,
+                r.Description,
+                r.Category!.Name,
+                r.Cuisine!.Name,
+                r.CookingTime,
+                r.Servings,
+                r.CreatedOn,
+                r.LastCookedOn
+            ))
+            .ToListAsync();
+
+        return TypedResults.Ok(data);
+    });
+
+api.MapGet("/recipes/{id:int}",
+    async Task<Results<Ok<RecipeDto>, NotFound>> (
+        int id,
+        IDbContextFactory<RecipesContext> factory) =>
+    {
+        await using var db =
+            await factory.CreateDbContextAsync();
+
+        var recipe = await db.Recipes
+            .Where(r => r.Id == id)
+            .Select(r => new RecipeDto(
+                r.Id,
+                r.Name,
+                r.Description,
+                r.Category!.Name,
+                r.Cuisine!.Name,
+                r.CookingTime,
+                r.Servings,
+                r.CreatedOn,
+                r.LastCookedOn
+            ))
+            .FirstOrDefaultAsync();
+
+        return recipe is null
+            ? TypedResults.NotFound()
+            : TypedResults.Ok(recipe);
+    });
+
+api.MapGet("/summary",
+    async Task<Ok<List<SummaryRow>>> (
+        IDbContextFactory<RecipesContext> factory) =>
+    {
+        await using var db =
+            await factory.CreateDbContextAsync();
+
+        var summary = await SummaryCalculator
+            .ByCategoryAsync(db.Recipes);
+
+        return TypedResults.Ok(summary);
+    });
 
 app.Run();

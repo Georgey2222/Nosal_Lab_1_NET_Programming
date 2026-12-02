@@ -1,0 +1,13 @@
+@host = http://localhost:5118
+
+GET {{host}}/api/recipes
+Accept: application/json
+
+GET {{host}}/api/recipes/2
+Accept: application/json
+
+GET {{host}}/api/recipes/99999
+Accept: application/json
+
+GET {{host}}/api/summary
+Accept: application/json
