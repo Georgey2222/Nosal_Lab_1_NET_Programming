@@ -82,6 +82,8 @@ app.UseAntiforgery();
 
 app.MapStaticAssets();
 
+app.MapGet("/", () => Results.Redirect("/recipes"));
+
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
 

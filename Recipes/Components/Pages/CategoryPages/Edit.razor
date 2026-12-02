@@ -4,38 +4,51 @@
 @inject IDbContextFactory<Recipes.Data.RecipesContext> DbFactory
 @inject NavigationManager NavigationManager
 
-<PageTitle>Edit</PageTitle>
+<PageTitle>Редагування категорії – Recipes</PageTitle>
 
-<h1>Edit</h1>
+<h1>Редагування категорії</h1>
 
-<h2>Category</h2>
+<h2>Категорія</h2>
 <hr />
+
 @if (Category is null)
 {
-    <p><em>Loading...</em></p>
+    <p><em>Завантаження...</em></p>
 }
 else
 {
     <div class="row">
         <div class="col-md-4">
             <EditForm method="post" Model="Category" OnValidSubmit="UpdateCategory" FormName="edit" Enhance>
+
                 <DataAnnotationsValidator />
-                <ValidationSummary role="alert"/>
+                <ValidationSummary role="alert" />
+
                 <input type="hidden" name="Category.Id" value="@Category.Id" />
+
                 <div class="mb-3">
-                <span class="text-danger">*</span>
-                    <label for="name" class="form-label">Name:</label>
-                    <InputText id="name" @bind-Value="Category.Name" class="form-control" aria-required="true"/>
+                    <span class="text-danger">*</span>
+
+                    <label for="name" class="form-label">
+                        Назва категорії:
+                    </label>
+
+                    <InputText id="name" @bind-Value="Category.Name" class="form-control" aria-required="true" />
+
                     <ValidationMessage For="() => Category.Name" class="text-danger" />
                 </div>
-                <button type="submit" class="btn btn-primary">Save</button>
+
+                <button type="submit" class="btn btn-primary">
+                    Зберегти
+                </button>
+
             </EditForm>
         </div>
     </div>
 }
 
 <div>
-    <a href="/categories">Back to List</a>
+    <a href="/categories">Повернутися до списку</a>
 </div>
 
 @code {
@@ -48,7 +61,9 @@ else
     protected override async Task OnInitializedAsync()
     {
         using var context = DbFactory.CreateDbContext();
-        Category ??= await context.Categories.FirstOrDefaultAsync(m => m.Id == Id);
+
+        Category ??= await context.Categories
+            .FirstOrDefaultAsync(m => m.Id == Id);
 
         if (Category is null)
         {
@@ -56,11 +71,12 @@ else
         }
     }
 
-    // To protect from overposting attacks, enable the specific properties you want to bind to.
-    // For more information, see https://learn.microsoft.com/aspnet/core/blazor/forms/#mitigate-overposting-attacks.
+    // Для захисту від надсилання зайвих даних необхідно
+    // обмежувати перелік властивостей, доступних для прив'язки.
     private async Task UpdateCategory()
     {
         using var context = DbFactory.CreateDbContext();
+
         context.Attach(Category!).State = EntityState.Modified;
 
         try
@@ -85,6 +101,7 @@ else
     private bool CategoryExists(int id)
     {
         using var context = DbFactory.CreateDbContext();
+
         return context.Categories.Any(e => e.Id == id);
     }
 }

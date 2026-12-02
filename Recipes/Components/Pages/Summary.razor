@@ -4,7 +4,7 @@
 @using Recipes.Services
 @inject IDbContextFactory<RecipesContext> DbFactory
 
-<PageTitle>Зведення</PageTitle>
+<PageTitle>Зведення – Recipes</PageTitle>
 
 <h1>Зведення рецептів</h1>
 
@@ -21,9 +21,10 @@ else if (total.Count == 0)
 }
 else
 {
-    <div class="row mb-4">
-        <div class="col-md-6">
-            <div class="card">
+    <div class="row g-3 mb-4">
+
+        <div class="col-12 col-md-6">
+            <div class="card h-100">
                 <div class="card-body">
                     <h5>Усього рецептів</h5>
                     <h2>@total.Count</h2>
@@ -31,70 +32,78 @@ else
             </div>
         </div>
 
-        <div class="col-md-6">
-            <div class="card">
+        <div class="col-12 col-md-6">
+            <div class="card h-100">
                 <div class="card-body">
                     <h5>Сумарний час приготування</h5>
                     <h2>@total.Total хв</h2>
                 </div>
             </div>
         </div>
+
     </div>
 
     <h2>За категоріями</h2>
 
-    <table class="table table-striped mb-4">
-        <thead>
-            <tr>
-                <th>Категорія</th>
-                <th>Кількість рецептів</th>
-                <th>Сумарний час (хв)</th>
-            </tr>
-        </thead>
+    <div class="table-responsive mb-4">
 
-        <tbody>
-            @foreach (var row in byCategory)
-            {
+        <table class="table table-striped">
+            <thead>
                 <tr>
-                    <td>@row.Name</td>
-                    <td>@row.Count</td>
-                    <td>@row.Total</td>
+                    <th>Категорія</th>
+                    <th>Кількість рецептів</th>
+                    <th>Сумарний час (хв)</th>
                 </tr>
-            }
-        </tbody>
+            </thead>
 
-        <tfoot>
-            <tr class="table-secondary fw-bold">
-                <td>@total.Name</td>
-                <td>@total.Count</td>
-                <td>@total.Total</td>
-            </tr>
-        </tfoot>
-    </table>
+            <tbody>
+                @foreach (var row in byCategory)
+                {
+                    <tr>
+                        <td>@row.Name</td>
+                        <td>@row.Count</td>
+                        <td>@row.Total</td>
+                    </tr>
+                }
+            </tbody>
+
+            <tfoot>
+                <tr class="table-secondary fw-bold">
+                    <td>@total.Name</td>
+                    <td>@total.Count</td>
+                    <td>@total.Total</td>
+                </tr>
+            </tfoot>
+        </table>
+
+    </div>
 
     <h2>За періодами</h2>
 
-    <table class="table table-striped">
-        <thead>
-            <tr>
-                <th>Період</th>
-                <th>Кількість рецептів</th>
-                <th>Сумарний час (хв)</th>
-            </tr>
-        </thead>
+    <div class="table-responsive">
 
-        <tbody>
-            @foreach (var row in byMonth)
-            {
+        <table class="table table-striped">
+            <thead>
                 <tr>
-                    <td>@row.Name</td>
-                    <td>@row.Count</td>
-                    <td>@row.Total</td>
+                    <th>Період</th>
+                    <th>Кількість рецептів</th>
+                    <th>Сумарний час (хв)</th>
                 </tr>
-            }
-        </tbody>
-    </table>
-    
+            </thead>
+
+            <tbody>
+                @foreach (var row in byMonth)
+                {
+                    <tr>
+                        <td>@row.Name</td>
+                        <td>@row.Count</td>
+                        <td>@row.Total</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+    </div>
 }
 
 @code {

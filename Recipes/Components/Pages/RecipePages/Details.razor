@@ -4,24 +4,32 @@
 @inject IDbContextFactory<Recipes.Data.RecipesContext> DbFactory
 @inject NavigationManager NavigationManager
 
-<PageTitle>Details</PageTitle>
+<PageTitle>Деталі рецепта – Recipes</PageTitle>
 
-<h1>Details</h1>
+<h1>Деталі рецепта</h1>
 
 <div>
-    <h2>Recipe</h2>
+    <h2>Рецепт</h2>
     <hr />
+
     @if (recipe is null)
     {
-        <p><em>Loading...</em></p>
+        <p><em>Завантаження...</em></p>
     }
-    else {
+    else
+    {
         <RecipeCard Recipe="recipe"
             Caption="Інформація про рецепт" />
+
         <div>
-    <a href="@($"/recipes/edit?id={recipe.Id}&page={CurrentPage}")">Edit</a> |
-    <a href="@($"/recipes?page={CurrentPage}")">Back to List</a>
-</div>
+            <a href="@($"/recipes/edit?id={recipe.Id}&page={CurrentPage}")">
+                Редагувати
+            </a> |
+
+            <a href="@($"/recipes?page={CurrentPage}")">
+                Повернутися до списку
+            </a>
+        </div>
     }
 </div>
 
@@ -35,15 +43,15 @@
 
     [SupplyParameterFromQuery]
     private int Id { get; set; }
-    
 
     protected override async Task OnInitializedAsync()
     {
         using var context = DbFactory.CreateDbContext();
+
         recipe = await context.Recipes
-        .Include(r => r.Category)
-        .Include(r => r.Cuisine)
-        .FirstOrDefaultAsync(m => m.Id == Id);
+            .Include(r => r.Category)
+            .Include(r => r.Cuisine)
+            .FirstOrDefaultAsync(m => m.Id == Id);
 
         if (recipe is null)
         {

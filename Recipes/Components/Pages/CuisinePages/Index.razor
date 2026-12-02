@@ -6,23 +6,40 @@
 @implements IAsyncDisposable
 @inject IDbContextFactory<Recipes.Data.RecipesContext> DbFactory
 
-<PageTitle>Index</PageTitle>
+<PageTitle>Кухні – Recipes</PageTitle>
 
-<h1>Cuisines</h1>
+<h1>Кухні</h1>
 
 <p>
-    <a href="cuisines/create">Create New</a>
+    <a href="cuisines/create">Додати кухню</a>
 </p>
 
-<QuickGrid Class="table" Items="context.Cuisines">
-    <PropertyColumn Property="cuisine => cuisine.Name" />
+<div class="table-responsive">
 
-    <TemplateColumn Context="cuisine">
-        <a href="@($"cuisines/edit?id={cuisine.Id}")">Edit</a> |
-        <a href="@($"cuisines/details?id={cuisine.Id}")">Details</a> |
-        <a href="@($"cuisines/delete?id={cuisine.Id}")">Delete</a>
-    </TemplateColumn>
-</QuickGrid>
+    <QuickGrid Class="table" Items="context.Cuisines.OrderBy(c => c.Id)">
+
+        <PropertyColumn Property="cuisine => cuisine.Name"
+                        Title="Назва кухні" />
+
+        <TemplateColumn Title="Дії" Context="cuisine">
+
+            <a href="@($"cuisines/edit?id={cuisine.Id}")">
+                Редагувати
+            </a> |
+
+            <a href="@($"cuisines/details?id={cuisine.Id}")">
+                Деталі
+            </a> |
+
+            <a href="@($"cuisines/delete?id={cuisine.Id}")">
+                Видалити
+            </a>
+
+        </TemplateColumn>
+
+    </QuickGrid>
+
+</div>
 
 @code {
     private RecipesContext context = default!;
@@ -32,5 +49,6 @@
         context = DbFactory.CreateDbContext();
     }
 
-    public async ValueTask DisposeAsync() => await context.DisposeAsync();
+    public async ValueTask DisposeAsync() =>
+        await context.DisposeAsync();
 }

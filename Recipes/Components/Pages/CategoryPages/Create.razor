@@ -6,70 +6,79 @@
 @inject IDbContextFactory<Recipes.Data.RecipesContext> DbFactory
 @inject NavigationManager NavigationManager
 
-<PageTitle>Create</PageTitle>
+<PageTitle>Створення категорії – Recipes</PageTitle>
 
-<h1>Create</h1>
+<h1>Створення категорії</h1>
 
-<h2>Category</h2>
+<h2>Категорія</h2>
 <hr />
+
 <div class="row">
     <div class="col-md-4">
         <EditForm method="post" Model="Category" OnValidSubmit="AddCategory" FormName="create" Enhance>
+
             <DataAnnotationsValidator />
-            <ValidationSummary class="text-danger" role="alert"/>
+            <ValidationSummary class="text-danger" role="alert" />
+
             @if (error is not null)
             {
                 <div class="alert alert-danger" role="alert">
                     @error
                 </div>
             }
+
             <div class="mb-3">
                 <span class="text-danger">*</span>
-                <label for="name" class="form-label">Name:</label> 
-                <InputText id="name" @bind-Value="Category.Name" class="form-control" aria-required="true"/> 
-                <ValidationMessage For="() => Category.Name" class="text-danger" /> 
-            </div>   
-                 
-            <button type="submit" class="btn btn-primary">Create</button>
+
+                <label for="name" class="form-label">
+                    Назва категорії:
+                </label>
+
+                <InputText id="name" @bind-Value="Category.Name" class="form-control" aria-required="true" />
+
+                <ValidationMessage For="() => Category.Name" class="text-danger" />
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                Створити
+            </button>
+
         </EditForm>
     </div>
 </div>
 
 <div>
-    <a href="/categories">Back to List</a>
+    <a href="/categories">Повернутися до списку</a>
 </div>
 
 @code {
     private string? error;
-
-    private List<Category> categories = new();
-    private List<Cuisine> cuisines = new();
 
     [SupplyParameterFromForm]
     private Category Category { get; set; } = default!;
 
     protected override void OnInitialized() => Category ??= new();
 
-private async Task AddCategory()
-{
-    error = null;
-
-    using var context = DbFactory.CreateDbContext();
-
-    context.Categories.Add(Category!);
-
-    try
+    private async Task AddCategory()
     {
-        await context.SaveChangesAsync();
-    }
-    catch (DbUpdateException ex) when
-        (ex.InnerException is SqliteException
-        { SqliteExtendedErrorCode: 2067 })
-    {
-        error = "Категорія з такою назвою вже існує";
-        return;
-    }
+        error = null;
 
-    NavigationManager.NavigateTo("/categories");
-}
+        using var context = DbFactory.CreateDbContext();
+
+        context.Categories.Add(Category!);
+
+        try
+        {
+            await context.SaveChangesAsync();
+        }
+        catch (DbUpdateException ex) when
+            (ex.InnerException is SqliteException
+            { SqliteExtendedErrorCode: 2067 })
+        {
+            error = "Категорія з такою назвою вже існує";
+            return;
+        }
+
+        NavigationManager.NavigateTo("/categories");
+    }
 }

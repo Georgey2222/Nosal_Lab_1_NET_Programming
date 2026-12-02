@@ -5,9 +5,16 @@
 @using Recipes.Data
 @inject IDbContextFactory<RecipesContext> DbFactory
 
-<PageTitle>Рецепти</PageTitle>
+<PageTitle>Рецепти – Recipes</PageTitle>
 
 <h1>Рецепти</h1>
+
+@if (Saved)
+{
+    <div class="alert alert-success" role="alert">
+        Рецепт успішно збережено.
+    </div>
+}
 
 <p>
     <a href="@($"recipes/create?page={CurrentPage}")">
@@ -15,7 +22,7 @@
     </a>
 </p>
 
-<form method="get" action="/recipes" class="row g-2 mb-3">
+<form method="get" action="/recipes" class="row g-2 mb-3 recipe-filters">
 
     <input type="hidden" name="page" value="1" />
 
@@ -23,11 +30,15 @@
         <input name="search"
                value="@Search"
                class="form-control"
-               placeholder="Пошук за назвою" />
+               placeholder="Пошук за назвою"
+               aria-label="Пошук за назвою" />
     </div>
 
     <div class="col">
-        <select name="categoryId" class="form-select">
+        <select name="categoryId"
+                class="form-select"
+                aria-label="Фільтр за категорією">
+
             <option value="">Усі категорії</option>
 
             @foreach (var category in categories)
@@ -41,7 +52,10 @@
     </div>
 
     <div class="col">
-        <select name="cuisineId" class="form-select">
+        <select name="cuisineId"
+                class="form-select"
+                aria-label="Фільтр за кухнею">
+
             <option value="">Усі кухні</option>
 
             @foreach (var cuisine in cuisines)
@@ -55,7 +69,10 @@
     </div>
 
     <div class="col">
-        <select name="sort" class="form-select">
+        <select name="sort"
+                class="form-select"
+                aria-label="Сортування рецептів">
+
             <option value="">За замовчуванням</option>
 
             <option value="name" selected="@(Sort == "name")">
@@ -89,6 +106,7 @@
             <option value="date_desc" selected="@(Sort == "date_desc")">
                 Спочатку новіші
             </option>
+
         </select>
     </div>
 
@@ -104,69 +122,104 @@
 
 </form>
 
-<p>Знайдено рецептів: @recipes.Count</p>
-
-@if (recipes.Count == 0)
+@if (isLoading)
 {
-    <p>Рецептів не знайдено.</p>
+    <p><em>Завантаження...</em></p>
 }
 else
 {
-    <QuickGrid Class="table recipe-table" Items="RecipesQuery">
+    <p>Знайдено рецептів: @recipes.Count</p>
 
-        <PropertyColumn Property="recipe => recipe.Name"
-                        Title="Назва" />
+    @if (!HasRecipes)
+    {
+        <div class="alert alert-info">
+            <h4>Рецептів поки немає</h4>
 
-        <PropertyColumn Property="recipe => recipe.Description"
-                        Title="Опис страви" />
+            <p>Додайте перший рецепт до вашого каталогу.</p>
 
-        <PropertyColumn Property="recipe => recipe.Category!.Name"
-                        Title="Категорія" />
-
-        <PropertyColumn Property="recipe => recipe.Cuisine!.Name"
-                        Title="Кухня" />
-
-        <PropertyColumn Property="recipe => recipe.CookingTime"
-                        Title="Час готовки (хв)" />
-
-        <PropertyColumn Property="recipe => recipe.Servings"
-                        Title="Кількість порцій" />
-
-        <PropertyColumn Property="recipe => recipe.CreatedOn"
-                        Title="Дата створення" />
-
-        <PropertyColumn Property="recipe => recipe.LastCookedOn"
-                        Title="Останнє приготування" />
-
-        <TemplateColumn Title="Дії" Context="recipe">
-            <a href="@($"recipes/edit?id={recipe.Id}&page={CurrentPage}")">
-                Редагувати
-            </a> |
-            <a href="@($"recipes/details?id={recipe.Id}&page={CurrentPage}")">
-                Деталі
-            </a> |
-            <a href="@($"recipes/delete?id={recipe.Id}&page={CurrentPage}")">
-                Видалити
+            <a href="/recipes/create?page=1" class="btn btn-primary">
+                Створити рецепт
             </a>
-        </TemplateColumn>
+        </div>
+    }
+    else if (recipes.Count == 0)
+    {
+        <div class="alert alert-warning">
+            <h4>Рецептів не знайдено</h4>
 
-    </QuickGrid>
+            <p>За заданими критеріями пошуку немає результатів.</p>
 
-    <div class="mt-3">
-        @if (CurrentPage > 1)
-        {
-            <a href="@GetPageUrl(CurrentPage - 1)">Назад</a>
-        }
+            <a href="/recipes?page=1" class="btn btn-secondary">
+                Скинути фільтри
+            </a>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
 
-        <span class="mx-2">
-            Сторінка @CurrentPage з @TotalPages
-        </span>
+            <QuickGrid Class="table recipe-table" Items="RecipesQuery">
 
-        @if (CurrentPage < TotalPages)
-        {
-            <a href="@GetPageUrl(CurrentPage + 1)">Далі</a>
-        }
-    </div>
+                <PropertyColumn Property="recipe => recipe.Name"
+                                Title="Назва" />
+
+                <PropertyColumn Property="recipe => recipe.Description"
+                                Title="Опис страви" />
+
+                <PropertyColumn Property="recipe => recipe.Category!.Name"
+                                Title="Категорія" />
+
+                <PropertyColumn Property="recipe => recipe.Cuisine!.Name"
+                                Title="Кухня" />
+
+                <PropertyColumn Property="recipe => recipe.CookingTime"
+                                Title="Час приготування (хв)" />
+
+                <PropertyColumn Property="recipe => recipe.Servings"
+                                Title="Кількість порцій" />
+
+                <PropertyColumn Property="recipe => recipe.CreatedOn"
+                                Title="Дата створення" />
+
+                <PropertyColumn Property="recipe => recipe.LastCookedOn"
+                                Title="Останнє приготування" />
+
+                <TemplateColumn Title="Дії" Context="recipe">
+
+                    <a href="@($"recipes/edit?id={recipe.Id}&page={CurrentPage}")">
+                        Редагувати
+                    </a> |
+
+                    <a href="@($"recipes/details?id={recipe.Id}&page={CurrentPage}")">
+                        Деталі
+                    </a> |
+
+                    <a href="@($"recipes/delete?id={recipe.Id}&page={CurrentPage}")">
+                        Видалити
+                    </a>
+
+                </TemplateColumn>
+
+            </QuickGrid>
+
+        </div>
+
+        <div class="mt-3">
+            @if (CurrentPage > 1)
+            {
+                <a href="@GetPageUrl(CurrentPage - 1)">Назад</a>
+            }
+
+            <span class="mx-2">
+                Сторінка @CurrentPage з @TotalPages
+            </span>
+
+            @if (CurrentPage < TotalPages)
+            {
+                <a href="@GetPageUrl(CurrentPage + 1)">Далі</a>
+            }
+        </div>
+    }
 }
 
 @code {
@@ -176,8 +229,14 @@ else
     private List<Cuisine> cuisines = new();
     private List<Recipe> recipes = new();
 
+    private bool HasRecipes;
+    private bool isLoading = true;
+
     [SupplyParameterFromQuery(Name = "page")]
     public int? Page { get; set; }
+
+    [SupplyParameterFromQuery(Name = "saved")]
+    public bool Saved { get; set; }
 
     [SupplyParameterFromQuery]
     public string? Search { get; set; }
@@ -210,6 +269,8 @@ else
 
     protected override async Task OnParametersSetAsync()
     {
+        isLoading = true;
+
         await using var context =
             await DbFactory.CreateDbContextAsync();
 
@@ -221,7 +282,12 @@ else
             .OrderBy(c => c.Name)
             .ToListAsync();
 
+        // Перевірка наявності рецептів у базі даних
+        HasRecipes = await context.Recipes.AnyAsync();
+
         recipes = await LoadAsync();
+
+        isLoading = false;
     }
 
     private async Task<List<Recipe>> LoadAsync()

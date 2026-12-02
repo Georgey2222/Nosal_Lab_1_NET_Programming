@@ -1,4 +1,3 @@
-
 @page "/recipes/create"
 @using Microsoft.EntityFrameworkCore
 @using Microsoft.Data.Sqlite
@@ -7,11 +6,11 @@
 @inject IDbContextFactory<Recipes.Data.RecipesContext> DbFactory
 @inject NavigationManager NavigationManager
 
-<PageTitle>Create</PageTitle>
+<PageTitle>Створення рецепта – Recipes</PageTitle>
 
-<h1>Create</h1>
+<h1>Створення рецепта</h1>
 
-<h2>Recipe</h2>
+<h2>Рецепт</h2>
 <hr />
 
 <div class="row">
@@ -29,19 +28,19 @@
             }
 
             <div class="mb-3">
-                <label for="name" class="form-label">Name:</label>
+                <label for="name" class="form-label">Назва рецепта:</label>
                 <InputText id="name" @bind-Value="Recipe.Name" class="form-control" />
                 <ValidationMessage For="() => Recipe.Name" class="text-danger" />
             </div>
 
             <div class="mb-3">
-                <label for="description" class="form-label">Description:</label>
+                <label for="description" class="form-label">Опис:</label>
                 <InputText id="description" @bind-Value="Recipe.Description" class="form-control" />
                 <ValidationMessage For="() => Recipe.Description" class="text-danger" />
             </div>
 
             <div class="mb-3">
-                <label for="category" class="form-label">Category:</label>
+                <label for="category" class="form-label">Категорія:</label>
 
                 <InputSelect id="category" @bind-Value="Recipe.CategoryId" class="form-select">
                     <option value="0">Оберіть категорію</option>
@@ -58,7 +57,7 @@
             </div>
 
             <div class="mb-3">
-                <label for="cuisine" class="form-label">Cuisine:</label>
+                <label for="cuisine" class="form-label">Кухня:</label>
 
                 <InputSelect id="cuisine" @bind-Value="Recipe.CuisineId" class="form-select">
                     <option value="0">Оберіть кухню</option>
@@ -75,37 +74,37 @@
             </div>
 
             <div class="mb-3">
-                <label for="cookingtime" class="form-label">CookingTime:</label>
+                <label for="cookingtime" class="form-label">Час приготування (хв):</label>
                 <InputNumber id="cookingtime" @bind-Value="Recipe.CookingTime" class="form-control" />
                 <ValidationMessage For="() => Recipe.CookingTime" class="text-danger" />
             </div>
 
             <div class="mb-3">
-                <label for="servings" class="form-label">Servings:</label>
+                <label for="servings" class="form-label">Кількість порцій:</label>
                 <InputNumber id="servings" @bind-Value="Recipe.Servings" class="form-control" />
                 <ValidationMessage For="() => Recipe.Servings" class="text-danger" />
             </div>
 
             <div class="mb-3">
-                <label for="createdon" class="form-label">CreatedOn:</label>
+                <label for="createdon" class="form-label">Дата створення:</label>
                 <InputDate id="createdon" @bind-Value="Recipe.CreatedOn" class="form-control" />
                 <ValidationMessage For="() => Recipe.CreatedOn" class="text-danger" />
             </div>
 
             <div class="mb-3">
-                <label for="lastcookedon" class="form-label">LastCookedOn:</label>
+                <label for="lastcookedon" class="form-label">Дата останнього приготування:</label>
                 <InputDate id="lastcookedon" @bind-Value="Recipe.LastCookedOn" class="form-control" />
                 <ValidationMessage For="() => Recipe.LastCookedOn" class="text-danger" />
             </div>
 
-            <button type="submit" class="btn btn-primary">Create</button>
+            <button type="submit" class="btn btn-primary">Створити</button>
 
         </EditForm>
     </div>
 </div>
 
 <div>
-    <a href="@($"/recipes?page={Page ?? 1}")">Back to List</a>
+    <a href="@($"/recipes?page={Page ?? 1}")">Повернутися до списку</a>
 </div>
 
 @code {
@@ -163,7 +162,7 @@
             error = "Рецепт із такою назвою вже існує";
             return;
         }
-
-        NavigationManager.NavigateTo($"/recipes?page={Page ?? 1}");
+        
+        NavigationManager.NavigateTo($"/recipes?page={Page ?? 1}&saved=true");
     }
 }
