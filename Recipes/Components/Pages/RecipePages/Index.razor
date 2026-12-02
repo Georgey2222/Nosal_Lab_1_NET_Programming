@@ -1,12 +1,8 @@
 @page "/recipes"
 @using Microsoft.EntityFrameworkCore
-@using Microsoft.AspNetCore.Http
-@inject IHttpContextAccessor HttpContextAccessor
-@inject IHttpContextAccessor HttpContextAccessor
 @using Microsoft.AspNetCore.Components.QuickGrid
 @using Recipes.Models
 @using Recipes.Data
-@implements IAsyncDisposable
 @inject IDbContextFactory<RecipesContext> DbFactory
 
 <PageTitle>Рецепти</PageTitle>
@@ -14,72 +10,280 @@
 <h1>Рецепти</h1>
 
 <p>
-    <a href="@($"recipes/create?page={CurrentPage}")">Створити рецепт</a>
+    <a href="@($"recipes/create?page={CurrentPage}")">
+        Створити рецепт
+    </a>
 </p>
 
-<QuickGrid Class="table recipe-table" Items="RecipesQuery">
-    <PropertyColumn Property="recipe => recipe.Name" Title="Назва" />
-    <PropertyColumn Property="recipe => recipe.Description" Title="Опис страви" />
-    <PropertyColumn Property="recipe => recipe.Category!.Name" Title="Категорія" />
-    <PropertyColumn Property="recipe => recipe.Cuisine!.Name" Title="Кухня" />
-    <PropertyColumn Property="recipe => recipe.CookingTime" Title="Час готовки (хв)" />
-    <PropertyColumn Property="recipe => recipe.Servings" Title="Кількість порцій" />
-    <PropertyColumn Property="recipe => recipe.CreatedOn" Title="Дата створення" />
-    <PropertyColumn Property="recipe => recipe.LastCookedOn" Title="Останнє приготування" />
+<form method="get" action="/recipes" class="row g-2 mb-3">
 
-    <TemplateColumn Title="Дії" Context="recipe">
-        <a href="@($"recipes/edit?id={recipe.Id}&page={CurrentPage}")">Редагувати</a> |
-        <a href="@($"recipes/details?id={recipe.Id}&page={CurrentPage}")">Деталі</a> |
-        <a href="@($"recipes/delete?id={recipe.Id}&page={CurrentPage}")">Видалити</a>
-    </TemplateColumn>
-</QuickGrid>
+    <input type="hidden" name="page" value="1" />
 
-<div class="mt-3">
-    @if (CurrentPage > 1)
-    {
-        <a href="@($"recipes?page={CurrentPage - 1}")">Назад</a>
-    }
+    <div class="col">
+        <input name="search"
+               value="@Search"
+               class="form-control"
+               placeholder="Пошук за назвою" />
+    </div>
 
-    <span class="mx-2">Сторінка @CurrentPage з @TotalPages</span>
+    <div class="col">
+        <select name="categoryId" class="form-select">
+            <option value="">Усі категорії</option>
 
-    @if (CurrentPage < TotalPages)
-    {
-        <a href="@($"recipes?page={CurrentPage + 1}")">Далі</a>
-    }
-</div>
+            @foreach (var category in categories)
+            {
+                <option value="@category.Id"
+                        selected="@(CategoryId == category.Id)">
+                    @category.Name
+                </option>
+            }
+        </select>
+    </div>
+
+    <div class="col">
+        <select name="cuisineId" class="form-select">
+            <option value="">Усі кухні</option>
+
+            @foreach (var cuisine in cuisines)
+            {
+                <option value="@cuisine.Id"
+                        selected="@(CuisineId == cuisine.Id)">
+                    @cuisine.Name
+                </option>
+            }
+        </select>
+    </div>
+
+    <div class="col">
+        <select name="sort" class="form-select">
+            <option value="">За замовчуванням</option>
+
+            <option value="name" selected="@(Sort == "name")">
+                Назва (А–Я)
+            </option>
+
+            <option value="name_desc" selected="@(Sort == "name_desc")">
+                Назва (Я–А)
+            </option>
+
+            <option value="time" selected="@(Sort == "time")">
+                Час приготування ↑
+            </option>
+
+            <option value="time_desc" selected="@(Sort == "time_desc")">
+                Час приготування ↓
+            </option>
+
+            <option value="servings" selected="@(Sort == "servings")">
+                Кількість порцій ↑
+            </option>
+
+            <option value="servings_desc" selected="@(Sort == "servings_desc")">
+                Кількість порцій ↓
+            </option>
+
+            <option value="date" selected="@(Sort == "date")">
+                Спочатку старіші
+            </option>
+
+            <option value="date_desc" selected="@(Sort == "date_desc")">
+                Спочатку новіші
+            </option>
+        </select>
+    </div>
+
+    <div class="col-auto">
+        <button type="submit" class="btn btn-primary">
+            Шукати
+        </button>
+
+        <a href="/recipes?page=1" class="btn btn-secondary">
+            Скинути
+        </a>
+    </div>
+
+</form>
+
+<p>Знайдено рецептів: @recipes.Count</p>
+
+@if (recipes.Count == 0)
+{
+    <p>Рецептів не знайдено.</p>
+}
+else
+{
+    <QuickGrid Class="table recipe-table" Items="RecipesQuery">
+
+        <PropertyColumn Property="recipe => recipe.Name"
+                        Title="Назва" />
+
+        <PropertyColumn Property="recipe => recipe.Description"
+                        Title="Опис страви" />
+
+        <PropertyColumn Property="recipe => recipe.Category!.Name"
+                        Title="Категорія" />
+
+        <PropertyColumn Property="recipe => recipe.Cuisine!.Name"
+                        Title="Кухня" />
+
+        <PropertyColumn Property="recipe => recipe.CookingTime"
+                        Title="Час готовки (хв)" />
+
+        <PropertyColumn Property="recipe => recipe.Servings"
+                        Title="Кількість порцій" />
+
+        <PropertyColumn Property="recipe => recipe.CreatedOn"
+                        Title="Дата створення" />
+
+        <PropertyColumn Property="recipe => recipe.LastCookedOn"
+                        Title="Останнє приготування" />
+
+        <TemplateColumn Title="Дії" Context="recipe">
+            <a href="@($"recipes/edit?id={recipe.Id}&page={CurrentPage}")">
+                Редагувати
+            </a> |
+            <a href="@($"recipes/details?id={recipe.Id}&page={CurrentPage}")">
+                Деталі
+            </a> |
+            <a href="@($"recipes/delete?id={recipe.Id}&page={CurrentPage}")">
+                Видалити
+            </a>
+        </TemplateColumn>
+
+    </QuickGrid>
+
+    <div class="mt-3">
+        @if (CurrentPage > 1)
+        {
+            <a href="@GetPageUrl(CurrentPage - 1)">Назад</a>
+        }
+
+        <span class="mx-2">
+            Сторінка @CurrentPage з @TotalPages
+        </span>
+
+        @if (CurrentPage < TotalPages)
+        {
+            <a href="@GetPageUrl(CurrentPage + 1)">Далі</a>
+        }
+    </div>
+}
 
 @code {
-    private RecipesContext context = default!;
     private const int PageSize = 10;
+
+    private List<Category> categories = new();
+    private List<Cuisine> cuisines = new();
+    private List<Recipe> recipes = new();
 
     [SupplyParameterFromQuery(Name = "page")]
     public int? Page { get; set; }
 
-    private int CurrentPage => Math.Min(
-        Page is > 0 ? Page.Value : 1,
-        TotalPages
-    );
+    [SupplyParameterFromQuery]
+    public string? Search { get; set; }
+
+    [SupplyParameterFromQuery]
+    public int? CategoryId { get; set; }
+
+    [SupplyParameterFromQuery]
+    public int? CuisineId { get; set; }
+
+    [SupplyParameterFromQuery]
+    public string? Sort { get; set; }
 
     private int TotalPages => Math.Max(
         1,
-        (int)Math.Ceiling(context.Recipes.Count() / (double)PageSize)
+        (int)Math.Ceiling(recipes.Count / (double)PageSize)
+    );
+
+    private int CurrentPage => Math.Clamp(
+        Page ?? 1,
+        1,
+        TotalPages
     );
 
     private IQueryable<Recipe> RecipesQuery =>
-        context.Recipes
-            .Include(recipe => recipe.Category)
-            .Include(recipe => recipe.Cuisine)
-            .OrderBy(recipe => recipe.Id)
+        recipes
             .Skip((CurrentPage - 1) * PageSize)
-            .Take(PageSize);
+            .Take(PageSize)
+            .AsQueryable();
 
-    protected override void OnInitialized()
+    protected override async Task OnParametersSetAsync()
     {
-        context = DbFactory.CreateDbContext();
+        await using var context =
+            await DbFactory.CreateDbContextAsync();
+
+        categories = await context.Categories
+            .OrderBy(c => c.Name)
+            .ToListAsync();
+
+        cuisines = await context.Cuisines
+            .OrderBy(c => c.Name)
+            .ToListAsync();
+
+        recipes = await LoadAsync();
     }
 
-    public async ValueTask DisposeAsync()
+    private async Task<List<Recipe>> LoadAsync()
     {
-        await context.DisposeAsync();
+        await using var context =
+            await DbFactory.CreateDbContextAsync();
+
+        var query = context.Recipes
+            .Include(r => r.Category)
+            .Include(r => r.Cuisine)
+            .AsQueryable();
+
+        // Пошук за назвою
+        if (!string.IsNullOrWhiteSpace(Search))
+        {
+            string search = Search.Trim().ToLowerInvariant();
+
+            query = query.Where(r =>
+                r.NameSearch.Contains(search));
+        }
+
+        // Фільтр за категорією
+        if (CategoryId is int categoryId)
+        {
+            query = query.Where(r =>
+                r.CategoryId == categoryId);
+        }
+
+        // Фільтр за кухнею
+        if (CuisineId is int cuisineId)
+        {
+            query = query.Where(r =>
+                r.CuisineId == cuisineId);
+        }
+
+        // Сортування
+        query = Sort switch
+        {
+            "name" => query.OrderBy(r => r.NameSearch),
+            "name_desc" => query.OrderByDescending(r => r.NameSearch),
+
+            "time" => query.OrderBy(r => r.CookingTime),
+            "time_desc" => query.OrderByDescending(r => r.CookingTime),
+
+            "servings" => query.OrderBy(r => r.Servings),
+            "servings_desc" => query.OrderByDescending(r => r.Servings),
+
+            "date" => query.OrderBy(r => r.CreatedOn),
+            "date_desc" => query.OrderByDescending(r => r.CreatedOn),
+
+            _ => query.OrderBy(r => r.Id)
+        };
+
+        return await query.ToListAsync();
+    }
+
+    private string GetPageUrl(int page)
+    {
+        return $"recipes?page={page}" +
+               $"&search={Uri.EscapeDataString(Search ?? "")}" +
+               $"&categoryId={CategoryId}" +
+               $"&cuisineId={CuisineId}" +
+               $"&sort={Uri.EscapeDataString(Sort ?? "")}";
     }
 }

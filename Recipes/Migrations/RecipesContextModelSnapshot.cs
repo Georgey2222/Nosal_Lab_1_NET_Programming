@@ -15,7 +15,7 @@ namespace Recipes.Migrations
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
-            modelBuilder.HasAnnotation("ProductVersion", "10.0.14");
+            modelBuilder.HasAnnotation("ProductVersion", "10.0.15");
 
             modelBuilder.Entity("Recipes.Models.Category", b =>
                 {
@@ -83,6 +83,10 @@ namespace Recipes.Migrations
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("NameSearch")
+                        .IsRequired()
                         .HasColumnType("TEXT");
 
                     b.Property<int>("Servings")

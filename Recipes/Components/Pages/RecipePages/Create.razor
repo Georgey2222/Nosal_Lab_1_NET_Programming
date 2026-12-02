@@ -148,6 +148,8 @@
 
         using var context = DbFactory.CreateDbContext();
 
+        Recipe.NameSearch = Recipe.Name.ToLowerInvariant();
+
         context.Recipes.Add(Recipe);
 
         try

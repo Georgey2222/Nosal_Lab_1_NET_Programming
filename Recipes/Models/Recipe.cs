@@ -11,6 +11,8 @@ public class Recipe
     [StringLength(200, ErrorMessage = "Назва не може перевищувати 200 символів")]
     public string Name { get; set; } = "";
 
+    public string NameSearch { get; set; } = "";
+
     [StringLength(2000, ErrorMessage = "Опис не може перевищувати 2000 символів")]
     public string? Description { get; set; }
 
