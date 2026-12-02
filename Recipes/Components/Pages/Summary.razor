@@ -1,0 +1,124 @@
+@page "/summary"
+@using Microsoft.EntityFrameworkCore
+@using Recipes.Data
+@using Recipes.Services
+@inject IDbContextFactory<RecipesContext> DbFactory
+
+<PageTitle>Зведення</PageTitle>
+
+<h1>Зведення рецептів</h1>
+
+@if (isLoading)
+{
+    <p>Завантаження...</p>
+}
+else if (total.Count == 0)
+{
+    <div class="alert alert-info">
+        Рецептів ще немає, тому підсумовувати нема чого.
+        <a href="/recipes/create">Додайте перший рецепт</a>.
+    </div>
+}
+else
+{
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-body">
+                    <h5>Усього рецептів</h5>
+                    <h2>@total.Count</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-body">
+                    <h5>Сумарний час приготування</h5>
+                    <h2>@total.Total хв</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <h2>За категоріями</h2>
+
+    <table class="table table-striped mb-4">
+        <thead>
+            <tr>
+                <th>Категорія</th>
+                <th>Кількість рецептів</th>
+                <th>Сумарний час (хв)</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            @foreach (var row in byCategory)
+            {
+                <tr>
+                    <td>@row.Name</td>
+                    <td>@row.Count</td>
+                    <td>@row.Total</td>
+                </tr>
+            }
+        </tbody>
+
+        <tfoot>
+            <tr class="table-secondary fw-bold">
+                <td>@total.Name</td>
+                <td>@total.Count</td>
+                <td>@total.Total</td>
+            </tr>
+        </tfoot>
+    </table>
+
+    <h2>За періодами</h2>
+
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Період</th>
+                <th>Кількість рецептів</th>
+                <th>Сумарний час (хв)</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            @foreach (var row in byMonth)
+            {
+                <tr>
+                    <td>@row.Name</td>
+                    <td>@row.Count</td>
+                    <td>@row.Total</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    
+}
+
+@code {
+    private List<SummaryRow> byCategory = new();
+    private List<SummaryRow> byMonth = new();
+
+    private SummaryRow total = new("Усього", 0, 0);
+
+    private bool isLoading = true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await using var context =
+            await DbFactory.CreateDbContextAsync();
+
+        byCategory = await SummaryCalculator
+            .ByCategoryAsync(context.Recipes);
+
+        byMonth = await SummaryCalculator
+            .ByMonthAsync(context.Recipes);
+
+        total = await SummaryCalculator
+            .TotalAsync(context.Recipes);
+
+        isLoading = false;
+    }
+}
