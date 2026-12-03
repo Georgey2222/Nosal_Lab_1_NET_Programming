@@ -4,8 +4,9 @@
 @using Recipes.Models
 @using Recipes.Data
 @inject IDbContextFactory<RecipesContext> DbFactory
+@inject IConfiguration Config
 
-<PageTitle>Рецепти – Recipes</PageTitle>
+<PageTitle>Рецепти</PageTitle>
 
 <h1>Рецепти</h1>
 
@@ -223,7 +224,7 @@ else
 }
 
 @code {
-    private const int PageSize = 10;
+    private int PageSize => Config.GetValue<int>("Recipes:PageSize", 10);
 
     private List<Category> categories = new();
     private List<Cuisine> cuisines = new();
@@ -282,7 +283,6 @@ else
             .OrderBy(c => c.Name)
             .ToListAsync();
 
-        // Перевірка наявності рецептів у базі даних
         HasRecipes = await context.Recipes.AnyAsync();
 
         recipes = await LoadAsync();
@@ -300,7 +300,6 @@ else
             .Include(r => r.Cuisine)
             .AsQueryable();
 
-        // Пошук за назвою
         if (!string.IsNullOrWhiteSpace(Search))
         {
             string search = Search.Trim().ToLowerInvariant();
@@ -309,21 +308,18 @@ else
                 r.NameSearch.Contains(search));
         }
 
-        // Фільтр за категорією
         if (CategoryId is int categoryId)
         {
             query = query.Where(r =>
                 r.CategoryId == categoryId);
         }
 
-        // Фільтр за кухнею
         if (CuisineId is int cuisineId)
         {
             query = query.Where(r =>
                 r.CuisineId == cuisineId);
         }
 
-        // Сортування
         query = Sort switch
         {
             "name" => query.OrderBy(r => r.NameSearch),

@@ -53,9 +53,5 @@
             .Include(r => r.Cuisine)
             .FirstOrDefaultAsync(m => m.Id == Id);
 
-        if (recipe is null)
-        {
-            NavigationManager.NotFound();
-        }
     }
 }

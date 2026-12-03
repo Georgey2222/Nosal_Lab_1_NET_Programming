@@ -5,6 +5,7 @@
 
 @inject IDbContextFactory<Recipes.Data.RecipesContext> DbFactory
 @inject NavigationManager NavigationManager
+@inject ILogger<Create> Logger
 
 <PageTitle>Створення категорії – Recipes</PageTitle>
 
@@ -70,6 +71,7 @@
         try
         {
             await context.SaveChangesAsync();
+            Logger.LogInformation("Створено категорію {Id}", Category.Id);
         }
         catch (DbUpdateException ex) when
             (ex.InnerException is SqliteException

@@ -3,6 +3,7 @@
 @using Recipes.Models
 @inject IDbContextFactory<Recipes.Data.RecipesContext> DbFactory
 @inject NavigationManager NavigationManager
+@inject ILogger<Edit> Logger
 
 <PageTitle>Видалення категорії – Recipes</PageTitle>
 
@@ -83,6 +84,7 @@
         try
         {
             await context.SaveChangesAsync();
+            Logger.LogInformation("Видалено категорію {Id}", Id);
         }
         catch (DbUpdateException)
         {

@@ -5,6 +5,7 @@
 
 @inject IDbContextFactory<Recipes.Data.RecipesContext> DbFactory
 @inject NavigationManager NavigationManager
+@inject ILogger<Edit> Logger
 
 <PageTitle>Редагування рецепта – Recipes</PageTitle>
 
@@ -15,7 +16,12 @@
 
 @if (Recipe is null)
 {
-    <p><em>Завантаження...</em></p>
+    <div class="alert alert-warning">
+        Рецепт не знайдено. Можливо, його було видалено.
+        <a href="@($"/recipes?page={Page ?? 1}")">
+            Повернутися до списку
+        </a>
+    </div>
 }
 else
 {
@@ -105,6 +111,36 @@ else
                     <ValidationMessage For="() => Recipe.LastCookedOn" class="text-danger" />
                 </div>
 
+                <div class="mb-3">
+                    <label for="ingredients" class="form-label">
+                        Інгредієнти:
+                    </label>
+
+                    <InputTextArea id="ingredients"
+                                @bind-Value="Recipe.Ingredients"
+                                class="form-control"
+                                rows="8"
+                                placeholder="Кожен інгредієнт з нового рядка" />
+
+                    <ValidationMessage For="() => Recipe.Ingredients"
+                                    class="text-danger" />
+                </div>
+
+                <div class="mb-3">
+                    <label for="instructions" class="form-label">
+                        Спосіб приготування:
+                    </label>
+
+                    <InputTextArea id="instructions"
+                                @bind-Value="Recipe.Instructions"
+                                class="form-control"
+                                rows="10"
+                                placeholder="Опишіть послідовність приготування страви" />
+
+                    <ValidationMessage For="() => Recipe.Instructions"
+                                    class="text-danger" />
+                </div>
+
                 <button type="submit" class="btn btn-primary">Зберегти</button>
 
             </EditForm>
@@ -144,7 +180,6 @@ else
 
         if (Recipe is null)
         {
-            NavigationManager.NotFound();
             return;
         }
 
@@ -180,6 +215,7 @@ else
         try
         {
             await context.SaveChangesAsync();
+            Logger.LogInformation("Відредаговано рецепт {Id}", Recipe.Id);
         }
         catch (DbUpdateConcurrencyException)
         {
@@ -200,7 +236,7 @@ else
             error = "Рецепт із такою назвою вже існує";
             return;
         }
-        
+
         NavigationManager.NavigateTo($"/recipes?page={CurrentPage}&saved=true");
     }
 

@@ -3,6 +3,7 @@
 @using Recipes.Models
 @inject IDbContextFactory<Recipes.Data.RecipesContext> DbFactory
 @inject NavigationManager NavigationManager
+@inject ILogger<Edit> Logger
 
 <PageTitle>Редагування категорії – Recipes</PageTitle>
 
@@ -71,8 +72,6 @@ else
         }
     }
 
-    // Для захисту від надсилання зайвих даних необхідно
-    // обмежувати перелік властивостей, доступних для прив'язки.
     private async Task UpdateCategory()
     {
         using var context = DbFactory.CreateDbContext();
@@ -82,6 +81,7 @@ else
         try
         {
             await context.SaveChangesAsync();
+            Logger.LogInformation("Відредаговано категорію {Id}", Category.Id);
         }
         catch (DbUpdateConcurrencyException)
         {

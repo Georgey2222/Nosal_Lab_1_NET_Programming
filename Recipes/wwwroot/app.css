@@ -113,11 +113,11 @@ h1:focus {
 }
 
 .recipe-table th:nth-child(1) {
-    width: 14%;
+    width: 12%;
 }
 
 .recipe-table th:nth-child(2) {
-    width: 23%;
+    width: 20%;
 }
 
 .recipe-table th:nth-child(3) {
@@ -125,7 +125,7 @@ h1:focus {
 }
 
 .recipe-table th:nth-child(4) {
-    width: 9%;
+    width: 12%;
 }
 
 .recipe-table th:nth-child(5) {
@@ -133,7 +133,7 @@ h1:focus {
 }
 
 .recipe-table th:nth-child(6) {
-    width: 7%;
+    width: 9%;
 }
 
 .recipe-table th:nth-child(7) {
@@ -314,4 +314,17 @@ h1:focus {
         z-index: 1000;
         width: 100%;
     }
+}
+
+.recipe-ingredients,
+.recipe-instructions {
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+    line-height: 1.8;
+    margin-bottom: 20px;
+}
+
+.recipe-card h5 {
+    font-weight: 600;
+    margin-bottom: 12px;
 }

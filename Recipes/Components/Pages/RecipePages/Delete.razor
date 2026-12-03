@@ -3,6 +3,9 @@
 @using Recipes.Models
 @inject IDbContextFactory<Recipes.Data.RecipesContext> DbFactory
 @inject NavigationManager NavigationManager
+@inject ILogger<Delete> Logger
+@inject IConfiguration Config
+
 
 <PageTitle>Видалення рецепта – Recipes</PageTitle>
 
@@ -13,7 +16,12 @@
 
     @if (recipe is null)
     {
-        <p><em>Завантаження...</em></p>
+        <div class="alert alert-warning">
+            Рецепт не знайдено. Можливо, його було видалено.
+            <a href="@($"/recipes?page={Page ?? 1}")">
+                Повернутися до списку
+            </a>
+        </div>
     }
     else
     {
@@ -53,10 +61,6 @@
             .Include(r => r.Cuisine)
             .FirstOrDefaultAsync(m => m.Id == Id);
 
-        if (recipe is null)
-        {
-            NavigationManager.NotFound();
-        }
     }
 
     private async Task DeleteRecipe()
@@ -66,7 +70,9 @@
         context.Recipes.Remove(recipe!);
         await context.SaveChangesAsync();
 
-        const int pageSize = 10;
+        Logger.LogInformation("Видалено рецепт {Id}", Id);
+
+        int pageSize = Config.GetValue<int>("Recipes:PageSize", 10);
 
         int totalRecords = await context.Recipes.CountAsync();
 

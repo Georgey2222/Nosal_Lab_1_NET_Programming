@@ -9,8 +9,10 @@ using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.WebHost.UseStaticWebAssets();
+
 builder.Services.AddDbContextFactory<RecipesContext>(o =>
-    o.UseSqlite("Data Source=recipes.db"));
+    o.UseSqlite(builder.Configuration.GetConnectionString("Default")));
 
 builder.Services.AddQuickGridEntityFrameworkAdapter();
 
@@ -24,6 +26,14 @@ builder.Services.AddRazorComponents()
 builder.Services.AddOpenApi();
 
 var app = builder.Build();
+
+var factory = app.Services
+    .GetRequiredService<IDbContextFactory<RecipesContext>>();
+
+await using (var db = await factory.CreateDbContextAsync())
+{
+    await db.Database.MigrateAsync();
+}
 
 if (app.Environment.IsDevelopment())
 {
@@ -113,6 +123,8 @@ api.MapGet("/recipes",
                 r.Id,
                 r.Name,
                 r.Description,
+                r.Ingredients,
+                r.Instructions,
                 r.Category!.Name,
                 r.Cuisine!.Name,
                 r.CookingTime,
@@ -139,6 +151,8 @@ api.MapGet("/recipes/{id:int}",
                 r.Id,
                 r.Name,
                 r.Description,
+                r.Ingredients,
+                r.Instructions,
                 r.Category!.Name,
                 r.Cuisine!.Name,
                 r.CookingTime,
